@@ -23,6 +23,7 @@ const planeSlashIcon = (
 function SearchPage({ user, setUser }) {
   const [showAuth, setShowAuth] = useState(false);
   const [searchQuery, setSearchQuery] = useState(null);
+  const [status, setStatus]=useState("idle");
 
   const fromAirport =
     searchQuery === null
@@ -64,6 +65,8 @@ function SearchPage({ user, setUser }) {
         <InputForm
           onSearch={(from, to, date) => {
             setSearchQuery({ from, to, date });
+            setStatus("loading");
+            setTimeout(()=>{setStatus("done")},900)
           }}
         />
 
@@ -88,7 +91,7 @@ function SearchPage({ user, setUser }) {
           </div>
 
           <div>
-            {searchQuery === null && (
+            {status === "idle" && (
               <EmptyState
                 icon={planeIcon}
                 title="Search a route to see flights"
@@ -96,7 +99,7 @@ function SearchPage({ user, setUser }) {
               />
             )}
 
-            {searchQuery !== null && results.length === 0 && (
+            {status === "done" && results.length === 0 && (
               <EmptyState
                 icon={planeSlashIcon}
                 title="No flights found"
@@ -104,7 +107,7 @@ function SearchPage({ user, setUser }) {
               />
             )}
 
-            {results.length > 0 && (
+            {results.length > 0 && status==="done" &&(
               <>
                 <div className="grid grid-cols-[160px_200px_240px_100px_120px] justify-between text-left text-[#8b92a0] pt-4 border-b pb-6 border-[#2a303c]">
                   <div>Flight</div>

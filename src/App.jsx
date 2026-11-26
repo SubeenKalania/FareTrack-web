@@ -1,5 +1,6 @@
 import SearchPage from "./pages/SearchPage";
 import DashboardPage from "./pages/DashboardPage";
+import PlayGround  from "./pages/PlayGround";
 import { Route, Routes, Navigate } from "react-router";
 import { useState } from "react";
 
@@ -23,6 +24,10 @@ function App() {
             )
           }
         />
+        {import.meta.env.DEV && (
+          <Route path="/playground"
+        element={<PlayGround />}></Route>
+        )}
       </Routes>
     </>
   );

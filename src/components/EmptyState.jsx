@@ -4,7 +4,7 @@ function EmptyState({ icon, title, message }) {
       <div className="w-14 h-14 rounded-full bg-surfaceColor border border-gray-800 flex items-center justify-center text-gray-400">
         {icon}
       </div>
-      <p className="text-lg font-semibold">{title}</p>
+      <p className="text-lg text-gray-400 font-semibold">{title}</p>
       <p className="text-sm text-gray-400 max-w-md">{message}</p>
     </div>
   );
