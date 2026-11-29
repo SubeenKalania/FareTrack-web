@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import InputForm from "../components/FlightInputForm";
 import Navbar from "../components/Navbar";
 import FlightRow from "../components/FlightRow";
+import LoadingResults from "../components/LoadingResults";
 import EmptyState from "../components/EmptyState";
 import AuthModal from "../components/AuthModal";
 import { flights, airports } from "../data/mockData";
@@ -63,6 +64,7 @@ function SearchPage({ user, setUser }) {
         </p>
 
         <InputForm
+          isLoading={status === "loading"}
           onSearch={(from, to, date) => {
             setSearchQuery({ from, to, date });
             setStatus("loading");
@@ -83,7 +85,10 @@ function SearchPage({ user, setUser }) {
                 </p>
               )}
             </div>
-            {searchQuery !== null && (
+            {status === "loading" && (
+              <span className="text-[#8b92a0]">Searching…</span>
+            )}
+            {status === "done" && (
               <span className="text-[#8b92a0]">
                 {results.length === 1 ? "1 flight" : results.length + " flights"}
               </span>
@@ -97,6 +102,10 @@ function SearchPage({ user, setUser }) {
                 title="Search a route to see flights"
                 message="Pick where you're flying from and to, then press Search."
               />
+            )}
+
+            {status === "loading" && (
+              <LoadingResults />
             )}
 
             {status === "done" && results.length === 0 && (
@@ -116,7 +125,8 @@ function SearchPage({ user, setUser }) {
                   <div className="text-right">Price</div>
                   <div></div>
                 </div>
-                {results.map((flight) => (
+                <div className="max-h-75px overflow-y-auto">
+                  {results.map((flight) => (
                   <FlightRow
                     key={flight.id}
                     flightNo={flight.flightNo}
@@ -133,6 +143,7 @@ function SearchPage({ user, setUser }) {
                     priceDrop={flight.priceDrop}
                   />
                 ))}
+                </div>
               </>
             )}
           </div>

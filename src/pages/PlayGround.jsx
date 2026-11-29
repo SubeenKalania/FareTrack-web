@@ -1,9 +1,5 @@
 import FlightRow from "../components/FlightRow";
 
-
-
-
-
 function PlayGround(){
     return(
         <>

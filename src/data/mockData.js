@@ -64,4 +64,8 @@ export const flights = [
   { id: 28, airline: "ANA", flightNo: "NH 1063", from: "LAX", to: "HND", departTime: "11:25 AM", arriveTime: "4:00 PM", arrivalDayOffset: 1, duration: "11h 35m", stops: 0, price: 1190, priceDrop: 0 },
   { id: 29, airline: "Air Canada", flightNo: "AC 1521", from: "MIA", to: "YYZ", departTime: "12:10 PM", arriveTime: "3:15 PM", arrivalDayOffset: 0, duration: "3h 05m", stops: 0, price: 342, priceDrop: 28 },
   { id: 30, airline: "Aeromexico", flightNo: "AM 6920", from: "MEX", to: "YYZ", departTime: "7:50 AM", arriveTime: "1:40 PM", arrivalDayOffset: 0, duration: "4h 50m", stops: 0, price: 589, priceDrop: 0 },
+    { id: 31, airline: "Porter", flightNo: "PD 2013", from: "YOW", to: "YYZ", departTime: "7:30 AM", arriveTime: "8:50 AM", arrivalDayOffset: 0, duration: "1h 20m", stops: 0, price: 176, priceDrop: 8 },
+  { id: 32, airline: "WestJet", flightNo: "WS 3510", from: "YOW", to: "YYZ", departTime: "10:05 AM", arriveTime: "11:20 AM", arrivalDayOffset: 0, duration: "1h 15m", stops: 0, price: 198, priceDrop: 0 },
+  { id: 33, airline: "Air Canada", flightNo: "AC 8134", from: "YOW", to: "YYZ", departTime: "1:40 PM", arriveTime: "2:55 PM", arrivalDayOffset: 0, duration: "1h 15m", stops: 0, price: 229, priceDrop: 15 },
+  { id: 34, airline: "Porter", flightNo: "PD 2029", from: "YOW", to: "YYZ", departTime: "8:15 PM", arriveTime: "9:35 PM", arrivalDayOffset: 0, duration: "1h 20m", stops: 0, price: 167, priceDrop: 0 },
 ];
