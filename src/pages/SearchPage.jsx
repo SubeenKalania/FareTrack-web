@@ -6,6 +6,7 @@ import FlightRow from "../components/FlightRow";
 import LoadingResults from "../components/LoadingResults";
 import EmptyState from "../components/EmptyState";
 import AuthModal from "../components/AuthModal";
+import Button from "../components/Button";
 import { flights, airports } from "../data/mockData";
 
 const planeIcon = (
@@ -20,6 +21,20 @@ const planeSlashIcon = (
     <path d="M3 3l18 18" />
   </svg>
 );
+
+const wifiOffIcon = (
+  <svg className="text-[#ff7a7a]" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 20h.01" />
+    <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+    <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+    <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+    <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+    <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+    <path d="m2 2 20 20" />
+  </svg>
+);
+
+const FAKE_FAIL=false;
 
 function SearchPage({ user, setUser }) {
   const [showAuth, setShowAuth] = useState(false);
@@ -55,7 +70,7 @@ function SearchPage({ user, setUser }) {
           setShowAuth(true);
         }}
       />
-      <div className="pl-15 pt-15 pr-15 max-w-350 mx-auto px-6">
+      <div className="pl-15 pt-15 pr-15 max-w-350 mx-auto px-6 pb-20">
         <h1 className="max-w-4xl text-white text-6xl font-inter font-semibold leading-[1.05] tracking-tight">
           Track flight prices <span className="text-accentColor">before you book.</span>
         </h1>
@@ -68,7 +83,7 @@ function SearchPage({ user, setUser }) {
           onSearch={(from, to, date) => {
             setSearchQuery({ from, to, date });
             setStatus("loading");
-            setTimeout(()=>{setStatus("done")},900)
+            setTimeout(()=>{ setStatus(FAKE_FAIL ? "error" : "done");},900)
           }}
         />
 
@@ -108,6 +123,25 @@ function SearchPage({ user, setUser }) {
               <LoadingResults />
             )}
 
+            {status === "error" &&(
+            <EmptyState 
+            icon={wifiOffIcon}
+            title="Something went wrong"
+            message={"Check your connection and try again"}
+            action={
+            <Button 
+              text="Try Again"
+              variant="secondary"
+              onClick={() => {
+                setStatus("loading");
+                setTimeout(()=> {
+                  setStatus(FAKE_FAIL ? "error": "done");
+                },900);
+              }} />
+            }
+             />
+            )}
+
             {status === "done" && results.length === 0 && (
               <EmptyState
                 icon={planeSlashIcon}
@@ -125,7 +159,7 @@ function SearchPage({ user, setUser }) {
                   <div className="text-right">Price</div>
                   <div></div>
                 </div>
-                <div className="max-h-75px overflow-y-auto">
+                <div className="max-h-75.75 overflow-y-auto">
                   {results.map((flight) => (
                   <FlightRow
                     key={flight.id}

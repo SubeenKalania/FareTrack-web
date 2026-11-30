@@ -34,10 +34,10 @@ function FlightRow({ flightNo, airline, from, to, fromCity, toCity, departTime, 
 
       <div className="flex justify-end">
         {isTracking ? (
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-buttonBg animate-pulse"></div>
-            <span className="text-buttonBg">Tracking</span>
-          </div>
+          <button onClick={()=>setIsTracking(false)} className="flex justify-center items-center gap-2 cursor-pointer border border-buttonBg text-buttonBg hover:bg-buttonBg/10 px-4 h-10 rounded-xl">
+             <div className="w-2 h-2 rounded-full bg-buttonBg animate-pulse"></div>
+            <span>Tracking</span>
+          </button>
         ) : (
           <Button text="Track" variant="secondary" onClick={() => setIsTracking(true)} />
         )}
