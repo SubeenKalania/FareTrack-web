@@ -67,7 +67,7 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
 
 }
   return (
-    <div className="min-h-screen bg-[radial-gradient(900px_420px_at_12%_-8%,rgba(30,240,220,0.08),transparent_70%),radial-gradient(760px_380px_at_92%_2%,rgba(242,196,109,0.07),transparent_70%)] animate-pageIn">
+    <div className="min-h-screen animate-pageIn">
       <Navbar
         user={user}
         onSignUpClick={() => {
@@ -78,7 +78,7 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
         <h1 className="max-w-4xl text-white text-6xl font-inter font-semibold leading-[1.05] tracking-tight">
           Track flight prices <span className="text-accentColor">before you book.</span>
         </h1>
-        <p className="pt-7 pb-15 text-mutedColor] text-xl font-inter font-light ">
+        <p className="pt-7 pb-15 text-mutedColor text-xl font-inter font-light ">
           Search a route, save it, and we'll watch the price for you.
         </p>
 
@@ -98,16 +98,16 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
             <div className="flex flex-col gap-1">
               <span className="text-xl font-semibold text-white">Results</span>
               {searchQuery !== null && (
-                <p className="text-mutedColor]">
+                <p className="text-mutedColor">
                   {fromAirport.city} ({fromAirport.code}) → {toAirport.city} ({toAirport.code}) · {format(searchQuery.date, "EEE, MMM d")}
                 </p>
               )}
             </div>
             {status === "loading" && (
-              <span className="text-mutedColor]">Searching…</span>
+              <span className="text-mutedColor">Searching…</span>
             )}
             {status === "done" && (
-              <span className="text-mutedColor]">
+              <span className="text-mutedColor">
                 {results.length === 1 ? "1 flight" : results.length + " flights"}
               </span>
             )}
@@ -152,7 +152,7 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
 
             {results.length > 0 && status==="done" &&(
               <>
-                <div className="grid grid-cols-[160px_200px_240px_100px_120px] justify-between text-left text-mutedColor] pt-4 border-b pb-6 border-[#2a303c]">
+                <div className="grid grid-cols-[160px_200px_240px_100px_120px] justify-between text-left text-mutedColor pt-4 border-b pb-6 border-[#2a303c]">
                   <div>Flight</div>
                   <div>Route</div>
                   <div>Time</div>

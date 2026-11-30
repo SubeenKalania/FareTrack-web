@@ -3,6 +3,7 @@ import DashboardPage from "./pages/DashboardPage";
 import PlayGround  from "./pages/PlayGround";
 import { Route, Routes, Navigate } from "react-router";
 import { useState } from "react";
+import Background from "./components/Background";
 
 
 function App() {
@@ -18,6 +19,7 @@ function toggleTracked(id){
 }  
   return (
     <>
+    <Background />
       <Routes>
         <Route
           path="/"
