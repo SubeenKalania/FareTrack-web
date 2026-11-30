@@ -44,7 +44,7 @@ function AirportField({label, id, placeholder, value, onChange, error, onPick, c
           value={value} 
           onChange={onChange} 
           error={error} 
-          onFocus={()=> setIsOpen(true)}/>
+          onFocus={(e)=> {setIsOpen(true); e.target.select()}}/>
 
           {isOpen && code==="" && (
             <div className="absolute top-full left-0 max-h-70 z-10 w-110  mt-2.5 p-3 bg-surfaceColor border border-gray-800 rounded-4xl flex flex-col gap-0.5 animate-dropdown shadow-[0px_1px_30px] shadow-buttonShadow/10 " >

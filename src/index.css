@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Edu+VIC+WA+NT+Hand:wght@400..700&family=Fredoka:wght@300..700&family=Gaegu&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lilita+One&family=Mada:wght@200..900&family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Noto+Naskh+Arabic:wght@400..700&family=Noto+Sans+Arabic:wght@100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Edu+VIC+WA+NT+Hand:wght@400..700&family=Fredoka:wght@300..700&family=Gaegu&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lilita+One&family=Mada:wght@200..900&family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Noto+Naskh+Arabic:wght@400..700&family=Noto+Sans+Arabic:wght@100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -9,11 +9,13 @@
   --color-buttonShadow: #00ffdc;
   --color-accentColor:#f2c46d;
   --color-formTextColor: #565d6b;
+  --color-mutedColor: #8b92a0;
   --font-inter: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   --animate-pop: pop 0.2s ease-out;
   --animate-popOut: popOut 0.2s ease-in forwards;
   --animate-dropdown: dropdown 0.20s ease-out;
+  --animate-pageIn: pageIn 0.4s ease-out;
 }
 
 body {
@@ -46,6 +48,28 @@ body {
   background-clip: padding-box;
 }
 
+.scroll-bar-x::-webkit-scrollbar {
+  height: 13px;
+}
+.scroll-bar-x::-webkit-scrollbar-button {
+  display: none;
+}
+.scroll-bar-x::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-bar-x::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 4px 0 6px 0;
+  background-clip: padding-box;
+}
+.scroll-bar-x::-webkit-scrollbar-thumb:hover {
+  background: #f2c46d;
+  background-clip: padding-box;
+}
+
 
 @keyframes pop {
   from {
@@ -67,17 +91,26 @@ body {
     opacity: 0;
     transform: scale(0.9);
   }
+}
 
-    
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-    @keyframes dropdown {
-      from{
-        opacity:0;
-        transform: translateY(-4px);
-      }to{
-        opacity: 1;
-        transform: translateY(0);
-      }
-      
-    }
+@keyframes dropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

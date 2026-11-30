@@ -7,7 +7,8 @@ import LoadingResults from "../components/LoadingResults";
 import EmptyState from "../components/EmptyState";
 import AuthModal from "../components/AuthModal";
 import Button from "../components/Button";
-import { flights, airports } from "../data/mockData";
+import { airports } from "../data/mockData";
+import { searchFlights } from "../services/api";
 
 const planeIcon = (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -34,12 +35,11 @@ const wifiOffIcon = (
   </svg>
 );
 
-const FAKE_FAIL=false;
-
-function SearchPage({ user, setUser }) {
+function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
   const [showAuth, setShowAuth] = useState(false);
   const [searchQuery, setSearchQuery] = useState(null);
   const [status, setStatus]=useState("idle");
+  const [results, setResults]=useState([]);
 
   const fromAirport =
     searchQuery === null
@@ -54,16 +54,20 @@ function SearchPage({ user, setUser }) {
       : airports.find((airport) => {
           return airport.code === searchQuery.to;
         });
+    
+ async function runSearch(from, to){
+  setStatus("loading");
+  try{
+    const found= await searchFlights(from, to);
+    setResults(found);
+    setStatus("done");
+  }catch(error){
+    setStatus("error");
+  }
 
-  const results =
-    searchQuery === null
-      ? []
-      : flights.filter((flight) => {
-          return flight.from === searchQuery.from && flight.to === searchQuery.to;
-        });
-
+}
   return (
-    <div className="min-h-screen bg-[radial-gradient(900px_420px_at_12%_-8%,rgba(30,240,220,0.08),transparent_70%),radial-gradient(760px_380px_at_92%_2%,rgba(242,196,109,0.07),transparent_70%)]">
+    <div className="min-h-screen bg-[radial-gradient(900px_420px_at_12%_-8%,rgba(30,240,220,0.08),transparent_70%),radial-gradient(760px_380px_at_92%_2%,rgba(242,196,109,0.07),transparent_70%)] animate-pageIn">
       <Navbar
         user={user}
         onSignUpClick={() => {
@@ -74,7 +78,7 @@ function SearchPage({ user, setUser }) {
         <h1 className="max-w-4xl text-white text-6xl font-inter font-semibold leading-[1.05] tracking-tight">
           Track flight prices <span className="text-accentColor">before you book.</span>
         </h1>
-        <p className="pt-7 pb-15 text-[#8b92a0] text-xl font-inter font-light ">
+        <p className="pt-7 pb-15 text-mutedColor] text-xl font-inter font-light ">
           Search a route, save it, and we'll watch the price for you.
         </p>
 
@@ -82,8 +86,7 @@ function SearchPage({ user, setUser }) {
           isLoading={status === "loading"}
           onSearch={(from, to, date) => {
             setSearchQuery({ from, to, date });
-            setStatus("loading");
-            setTimeout(()=>{ setStatus(FAKE_FAIL ? "error" : "done");},900)
+            runSearch(from,to);
           }}
         />
 
@@ -95,16 +98,16 @@ function SearchPage({ user, setUser }) {
             <div className="flex flex-col gap-1">
               <span className="text-xl font-semibold text-white">Results</span>
               {searchQuery !== null && (
-                <p className="text-[#8b92a0]">
+                <p className="text-mutedColor]">
                   {fromAirport.city} ({fromAirport.code}) → {toAirport.city} ({toAirport.code}) · {format(searchQuery.date, "EEE, MMM d")}
                 </p>
               )}
             </div>
             {status === "loading" && (
-              <span className="text-[#8b92a0]">Searching…</span>
+              <span className="text-mutedColor]">Searching…</span>
             )}
             {status === "done" && (
-              <span className="text-[#8b92a0]">
+              <span className="text-mutedColor]">
                 {results.length === 1 ? "1 flight" : results.length + " flights"}
               </span>
             )}
@@ -133,10 +136,7 @@ function SearchPage({ user, setUser }) {
               text="Try Again"
               variant="secondary"
               onClick={() => {
-                setStatus("loading");
-                setTimeout(()=> {
-                  setStatus(FAKE_FAIL ? "error": "done");
-                },900);
+                runSearch(searchQuery.from, searchQuery.to)
               }} />
             }
              />
@@ -152,14 +152,14 @@ function SearchPage({ user, setUser }) {
 
             {results.length > 0 && status==="done" &&(
               <>
-                <div className="grid grid-cols-[160px_200px_240px_100px_120px] justify-between text-left text-[#8b92a0] pt-4 border-b pb-6 border-[#2a303c]">
+                <div className="grid grid-cols-[160px_200px_240px_100px_120px] justify-between text-left text-mutedColor] pt-4 border-b pb-6 border-[#2a303c]">
                   <div>Flight</div>
                   <div>Route</div>
                   <div>Time</div>
                   <div className="text-right">Price</div>
                   <div></div>
                 </div>
-                <div className="max-h-75.75 overflow-y-auto">
+                <div>
                   {results.map((flight) => (
                   <FlightRow
                     key={flight.id}
@@ -174,7 +174,10 @@ function SearchPage({ user, setUser }) {
                     duration={flight.duration}
                     stops={flight.stops}
                     price={flight.price}
+                    isTracked={trackedFlights.includes(flight.id)}
+                    onToggle={()=>{if(user===null){setShowAuth(true)}else{onToggleTracked(flight.id)}}}
                     priceDrop={flight.priceDrop}
+                    arrivalDayOffset={flight.arrivalDayOffset}
                   />
                 ))}
                 </div>

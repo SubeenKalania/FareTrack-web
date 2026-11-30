@@ -3,7 +3,7 @@ import { useState } from "react";
 import DateField from "./DateField.jsx";
 import AirportField from "./AirportField.jsx";
 
-function FlightInputForm({ onSearch }) {
+function FlightInputForm({ onSearch, isLoading }) {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -88,7 +88,7 @@ function FlightInputForm({ onSearch }) {
 
         <div className="flex flex-col gap-1 justify-center">
           <span className="invisible text-sm">s</span>
-          <Button text="Search" variant="primary" onClick={handleSearch} />
+          <Button text="Search" variant="primary" onClick={handleSearch} disabled={isLoading} />
         </div>
       </div>
     </>

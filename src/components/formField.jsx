@@ -18,6 +18,7 @@ function FormField({ error, id, label, placeholder, value, readOnly, onClick, ty
           type={type}
           onChange={onChange}
           onFocus={onFocus}
+          autoComplete="off"
           className="font-inter font-light text-white px-4 placeholder-mauve-500 caret-buttonBg h-12 border border-gray-800 rounded-2xl  outline-none focus:border-cyan-300 bg-bodyBg"
         />
         {error && <p className="text-red-400 text-sm font-inter">{error}</p>}

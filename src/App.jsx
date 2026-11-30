@@ -7,18 +7,27 @@ import { useState } from "react";
 
 function App() {
   const [user, setUser] = useState(null);
+  const [trackedFlights, setTrackedFlight]=useState([]);
+
+function toggleTracked(id){
+  if(trackedFlights.includes(id)){
+    setTrackedFlight(trackedFlights.filter((flightId)=>{return flightId !== id;}));
+  }else{
+    setTrackedFlight([...trackedFlights,id]);
+  }
+}  
   return (
     <>
       <Routes>
         <Route
           path="/"
-          element={<SearchPage user={user} setUser={setUser} />}
+          element={<SearchPage user={user} setUser={setUser} trackedFlights={trackedFlights} onToggleTracked={toggleTracked}/>}
         />
         <Route
           path="/dashboard"
           element={
             user ? (
-              <DashboardPage user={user} setUser={setUser} />
+              <DashboardPage user={user} setUser={setUser} trackedFlights={trackedFlights} onToggleTracked={toggleTracked}/>
             ) : (
               <Navigate to="/" />
             )
