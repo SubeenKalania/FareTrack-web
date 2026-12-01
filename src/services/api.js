@@ -81,3 +81,37 @@ export async function untrackFlight(flightId) {
     throw new Error("Could not stop tracking flight");
   }
 }
+
+export async function getSettings() {
+  const { data, error } = await supabase
+    .from("user_settings")
+    .select("*")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Could not load settings");
+  }
+
+  if (data === null) {
+    return { emailAlerts: false, weeklySummary: false, threshold: 10 };
+  }
+
+  return {
+    emailAlerts: data.email_alerts,
+    weeklySummary: data.weekly_summary,
+    threshold: data.alert_threshold,
+  };
+}
+
+export async function saveSettings(settings) {
+  const { error } = await supabase.from("user_settings").upsert({
+    email_alerts: settings.emailAlerts,
+    weekly_summary: settings.weeklySummary,
+    alert_threshold: settings.threshold,
+    updated_at: new Date().toISOString(),
+  });
+
+  if (error) {
+    throw new Error("Could not save settings");
+  }
+}

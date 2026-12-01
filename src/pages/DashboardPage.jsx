@@ -7,7 +7,7 @@ import AlertRow from "../components/AlertRow";
 import EmptyState from "../components/EmptyState";
 import Button from "../components/Button";
 import { useNavigate } from "react-router";
-import { getFlightsByIds } from "../services/api";
+import { getFlightsByIds, getSettings, saveSettings } from "../services/api";
 import { useEffect, useState } from "react";
 import supabase from "../services/supabase";
 
@@ -19,7 +19,30 @@ const planeIcon = (
 
 function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
     const navigate = useNavigate();
-    const [threshold, setThreshold] = useState(10);
+    const [settings, setSettings] = useState({ emailAlerts: false, weeklySummary: false, threshold: 10 });
+
+    useEffect(() => {
+        async function loadSettings() {
+            try {
+                const loaded = await getSettings();
+                setSettings(loaded);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+        loadSettings();
+    }, []);
+
+    async function updateSetting(changes) {
+        const next = { ...settings, ...changes };
+        setSettings(next);
+        try {
+            await saveSettings(next);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
     const [loadedFlights, setLoadedFlights] = useState([]);
 
     useEffect(() => {
@@ -63,8 +86,8 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
 
                     <div className="h-px bg-gray-800"></div>
                     <h3 className="pt-4 text-gray-200 font-semibold pb-4">Alert Settings</h3>
-                    <ToggleRow title="Email alerts" description="Get an email when a tracked price drops" />
-                    <ToggleRow title="Weekly Summary" description="A Monday recap of every flight you track" />
+                    <ToggleRow title="Email alerts" description="Get an email when a tracked price drops" isOn={settings.emailAlerts} onToggle={() => updateSetting({ emailAlerts: settings.emailAlerts ? false : true })} />
+                    <ToggleRow title="Weekly Summary" description="A Monday recap of every flight you track" isOn={settings.weeklySummary} onToggle={() => updateSetting({ weeklySummary: settings.weeklySummary ? false : true })} />
 
                     <div className="flex flex-col gap-1 pt-7 pb-8">
                         <h3 className=" text-gray-200 ">Alert me when a price drops by</h3>
@@ -74,8 +97,8 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
                                     <ThresholdButton
                                         key={amount}
                                         price={amount}
-                                        isSelected={threshold === amount}
-                                        onClick={() => setThreshold(amount)}
+                                        isSelected={settings.threshold === amount}
+                                        onClick={() => updateSetting({ threshold: amount })}
                                     />
                                 );
                             })}
