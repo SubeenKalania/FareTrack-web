@@ -115,3 +115,32 @@ export async function saveSettings(settings) {
     throw new Error("Could not save settings");
   }
 }
+
+export async function getAlerts() {
+  const { data, error } = await supabase
+    .from("alerts")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error) {
+    throw new Error("Could not load alerts");
+  }
+
+  return data.map((row) => {
+    return {
+      id: row.id,
+      message: row.message,
+      priceDrop: row.price_drop,
+      createdAt: row.created_at,
+    };
+  });
+}
+
+export async function deleteAlert(alertId) {
+  const { error } = await supabase.from("alerts").delete().eq("id", alertId);
+
+  if (error) {
+    throw new Error("Could not delete alert");
+  }
+}
