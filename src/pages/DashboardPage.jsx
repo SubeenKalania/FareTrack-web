@@ -7,8 +7,8 @@ import AlertRow from "../components/AlertRow";
 import EmptyState from "../components/EmptyState";
 import Button from "../components/Button";
 import { useNavigate } from "react-router";
-import { flights } from "../data/mockData";
-import { useState } from "react";
+import { getFlightsByIds } from "../services/api";
+import { useEffect, useState } from "react";
 
 const planeIcon = (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -19,7 +19,21 @@ const planeIcon = (
 function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
     const navigate = useNavigate();
     const [threshold, setThreshold] = useState(10);
-    const trackedList = flights.filter((flight) => {
+    const [loadedFlights, setLoadedFlights] = useState([]);
+
+    useEffect(() => {
+        async function loadTracked() {
+            try {
+                const found = await getFlightsByIds(trackedFlights);
+                setLoadedFlights(found);
+            } catch (error) {
+                setLoadedFlights([]);
+            }
+        }
+        loadTracked();
+    }, [trackedFlights]);
+
+    const trackedList = loadedFlights.filter((flight) => {
         return trackedFlights.includes(flight.id);
     });
     const alerts = [
