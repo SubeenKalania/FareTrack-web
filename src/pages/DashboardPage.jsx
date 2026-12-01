@@ -8,7 +8,6 @@ import EmptyState from "../components/EmptyState";
 import Button from "../components/Button";
 import { useNavigate } from "react-router";
 import {
-  getFlightsByIds,
   getSettings,
   saveSettings,
   getAlerts,
@@ -64,24 +63,7 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
     }
   }
 
-  const [loadedFlights, setLoadedFlights] = useState([]);
   const [leavingId, setLeavingId] = useState(null);
-
-  useEffect(() => {
-    async function loadTracked() {
-      try {
-        const found = await getFlightsByIds(trackedFlights);
-        setLoadedFlights(found);
-      } catch (error) {
-        setLoadedFlights([]);
-      }
-    }
-    loadTracked();
-  }, [trackedFlights]);
-
-  const trackedList = loadedFlights.filter((flight) => {
-    return trackedFlights.includes(flight.id);
-  });
 
   const [alerts, setAlerts] = useState([]);
 
@@ -199,7 +181,7 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
             ></Button>
           </div>
 
-          {trackedList.length > 0 && (
+          {trackedFlights.length > 0 && (
             <div className="overflow-x-auto pb-5 scroll-bar-x">
               <div className="min-w-250">
                 <div className="gap-8 py-5 grid grid-cols-[1fr_1.5fr_2fr_1fr_1fr_2fr_160px] items-center font-inter text-gray-600">
@@ -213,7 +195,7 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
                 </div>
                 <div className="h-px bg-gray-900"></div>
 
-                {trackedList.map((flight) => {
+                {trackedFlights.map((flight) => {
                   return (
                     <TrackedFlightRow
                       key={flight.id}
@@ -224,7 +206,7 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
                       tracked={flight.price + flight.priceDrop}
                       now={flight.price}
                       change={flight.priceDrop}
-                      onStop={() => onToggleTracked(flight.id)}
+                      onStop={() => onToggleTracked(flight)}
                     />
                   );
                 })}
@@ -232,7 +214,7 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
             </div>
           )}
 
-          {trackedList.length === 0 && (
+          {trackedFlights.length === 0 && (
             <EmptyState
               icon={planeIcon}
               title="You are not tracking any flights"

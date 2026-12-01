@@ -8,7 +8,7 @@ import EmptyState from "../components/EmptyState";
 import AuthModal from "../components/AuthModal";
 import Button from "../components/Button";
 import { airports } from "../data/mockData";
-import { searchFlights } from "../services/api";
+import { searchLive } from "../services/api";
 
 const planeIcon = (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -55,16 +55,16 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
           return airport.code === searchQuery.to;
         });
     
- async function runSearch(from, to){
+ async function runSearch(from, to, date){
   setStatus("loading");
   try{
-    const found= await searchFlights(from, to);
+    const found = await searchLive(from, to, format(date, "yyyy-MM-dd"));
     setResults(found);
     setStatus("done");
   }catch(error){
+    console.error(error);
     setStatus("error");
   }
-
 }
   return (
     <div className="min-h-screen animate-pageIn">
@@ -86,7 +86,7 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
           isLoading={status === "loading"}
           onSearch={(from, to, date) => {
             setSearchQuery({ from, to, date });
-            runSearch(from,to);
+            runSearch(from, to, date);
           }}
         />
 
@@ -136,7 +136,7 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
               text="Try Again"
               variant="secondary"
               onClick={() => {
-                runSearch(searchQuery.from, searchQuery.to)
+                runSearch(searchQuery.from, searchQuery.to, searchQuery.date)
               }} />
             }
              />
@@ -174,8 +174,8 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
                     duration={flight.duration}
                     stops={flight.stops}
                     price={flight.price}
-                    isTracked={trackedFlights.includes(flight.id)}
-                    onToggle={()=>{if(user===null){setShowAuth(true)}else{onToggleTracked(flight.id)}}}
+                    isTracked={trackedFlights.some((tracked) => tracked.id === flight.id)}
+                    onToggle={()=>{if(user===null){setShowAuth(true)}else{onToggleTracked(flight)}}}
                     priceDrop={flight.priceDrop}
                     arrivalDayOffset={flight.arrivalDayOffset}
                   />

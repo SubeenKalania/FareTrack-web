@@ -1,4 +1,5 @@
 import supabase from "./supabase";
+import { format, differenceInCalendarDays } from "date-fns";
 
 function toFlight(row) {
   return {
@@ -32,50 +33,64 @@ export async function searchFlights(from, to) {
   return data.map((row) => toFlight(row));
 }
 
-export async function getFlightsByIds(ids) {
-  if (ids.length === 0) {
-    return [];
-  }
+function toTracked(row) {
+  return {
+    id: row.flight_key,
+    date: row.depart_date,
+    airline: row.airline,
+    flightNo: row.flight_no,
+    from: row.from_code,
+    to: row.to_code,
+    departTime: row.depart_time,
+    arriveTime: row.arrive_time,
+    arrivalDayOffset: row.arrival_day_offset,
+    duration: row.duration,
+    stops: row.stops,
+    price: row.current_price,
+    priceDrop: row.tracked_price - row.current_price,
+  };
+}
 
+export async function getTrackedFlights() {
   const { data, error } = await supabase
-    .from("flights")
+    .from("tracked_flights")
     .select("*")
-    .in("id", ids);
+    .order("created_at", { ascending: false });
 
   if (error) {
     throw new Error("Could not load tracked flights");
   }
 
-  return data.map((row) => toFlight(row));
+  return data.map((row) => toTracked(row));
 }
 
-export async function getTrackedIds() {
-  const { data, error } = await supabase
-    .from("tracked_flights")
-    .select("flight_id");
-
-  if (error) {
-    throw new Error("Could not load tracked flights");
-  }
-
-  return data.map((row) => row.flight_id);
-}
-
-export async function trackFlight(flightId) {
-  const { error } = await supabase
-    .from("tracked_flights")
-    .insert({ flight_id: flightId });
+export async function trackFlight(flight) {
+  const { error } = await supabase.from("tracked_flights").insert({
+    flight_key: flight.id,
+    flight_no: flight.flightNo,
+    airline: flight.airline,
+    from_code: flight.from,
+    to_code: flight.to,
+    depart_date: flight.date,
+    depart_time: flight.departTime,
+    arrive_time: flight.arriveTime,
+    arrival_day_offset: flight.arrivalDayOffset,
+    duration: flight.duration,
+    stops: flight.stops,
+    tracked_price: flight.price,
+    current_price: flight.price,
+  });
 
   if (error) {
     throw new Error("Could not track flight");
   }
 }
 
-export async function untrackFlight(flightId) {
+export async function untrackFlight(flightKey) {
   const { error } = await supabase
     .from("tracked_flights")
     .delete()
-    .eq("flight_id", flightId);
+    .eq("flight_key", flightKey);
 
   if (error) {
     throw new Error("Could not stop tracking flight");
@@ -143,4 +158,44 @@ export async function deleteAlert(alertId) {
   if (error) {
     throw new Error("Could not delete alert");
   }
+}
+
+function toLiveFlight(option, date) {
+  const legs = option.flights;
+  const first = legs[0];
+  const last = legs[legs.length - 1];
+  const departs = new Date(first.departure_airport.time.replace(" ", "T"));
+  const arrives = new Date(last.arrival_airport.time.replace(" ", "T"));
+  const hours = Math.floor(option.total_duration / 60);
+  const minutes = option.total_duration % 60;
+
+  return {
+    id: legs.map((leg) => leg.flight_number).join("+") + "|" + date,
+    date: date,
+    airline: first.airline,
+    flightNo: legs.map((leg) => leg.flight_number).join(" + "),
+    from: first.departure_airport.id,
+    to: last.arrival_airport.id,
+    departTime: format(departs, "h:mm a"),
+    arriveTime: format(arrives, "h:mm a"),
+    arrivalDayOffset: differenceInCalendarDays(arrives, departs),
+    duration: hours === 0 ? minutes + "m" : hours + "h " + minutes + "m",
+    stops: legs.length - 1,
+    price: option.price,
+    priceDrop: 0,
+  };
+}
+
+export async function searchLive(from, to, date) {
+  const { data, error } = await supabase.functions.invoke("search-flights", {
+    body: { from, to, date },
+  });
+
+  if (error) {
+    throw new Error("Could not search live flights");
+  }
+
+  return data.bestFlights
+    .concat(data.otherFlights)
+    .map((option) => toLiveFlight(option, date));
 }
