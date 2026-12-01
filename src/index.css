@@ -16,8 +16,6 @@
   --animate-popOut: popOut 0.2s ease-in forwards;
   --animate-dropdown: dropdown 0.20s ease-out;
   --animate-pageIn: pageIn 0.4s ease-out;
-  --animate-driftA: driftA 28s ease-in-out infinite alternate;
-  --animate-driftB: driftB 36s ease-in-out infinite alternate;
 }
 
 body {
@@ -115,16 +113,4 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-@keyframes driftA {
-  0%   { transform: translate(0, 0); }
-  50%  { transform: translate(55vw, 30vh); }
-  100% { transform: translate(20vw, 75vh); }
-}
-
-@keyframes driftB {
-  0%   { transform: translate(0, 0); }
-  50%  { transform: translate(-50vw, 45vh); }
-  100% { transform: translate(-15vw, 80vh); }
 }
