@@ -2,6 +2,7 @@ import Button from "./Button";
 import FormField from "./FormField";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import supabase from "../services/supabase"
 
 function AuthModal({ onClose, onSuccess }) {
   const [isSignUp, setSignUp] = useState(true);
@@ -17,7 +18,7 @@ function AuthModal({ onClose, onSuccess }) {
 
   const navigate = useNavigate();
 
-  function handleSubmit() {
+  async function handleSubmit() {
     let isValid = true;
     setEmailError("");
     setNameError("");
@@ -54,7 +55,34 @@ function AuthModal({ onClose, onSuccess }) {
     }
 
     if (isValid) {
-      onSuccess({ name: isSignUp ? fullName : email, email: email });
+      let userName = fullName;
+
+      if (isSignUp) {
+        const { error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: { data: { name: fullName } },
+        });
+
+        if (error) {
+          setEmailError(error.message);
+          return;
+        }
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email,
+          password: password,
+        });
+
+        if (error) {
+          setPasswordError("Wrong email or password");
+          return;
+        }
+
+        userName = data.user.user_metadata.name;
+      }
+
+      onSuccess({ name: userName, email: email });
       navigate("/dashboard");
     }
   }

@@ -9,6 +9,7 @@ import Button from "../components/Button";
 import { useNavigate } from "react-router";
 import { getFlightsByIds } from "../services/api";
 import { useEffect, useState } from "react";
+import supabase from "../services/supabase";
 
 const planeIcon = (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -81,7 +82,7 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
                         </div>
                     </div>
                     <div className="h-px bg-gray-800"></div>
-                    <Button text="Sign Out" variant="secondary" className="w-full mt-6" onClick={() => { setUser(null); navigate("/"); }}></Button>
+                    <Button text="Sign Out" variant="secondary" className="w-full mt-6" onClick={async () => { await supabase.auth.signOut(); setUser(null); navigate("/"); }}></Button>
                 </div>
 
                 {/* --------------------------------------Right column -------------------------------------- */}

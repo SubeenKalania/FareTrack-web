@@ -33,10 +33,10 @@ void main() {
   float t = uTime * 4.0;
 
   vec3 col = base;
-  col += blob(uv, vec2(a * (0.20 + 0.22 * sin(t * 0.33)), 0.80 - 0.30 * sin(t * 0.27 + 1.0)), 0.55, teal, 0.020);
-  col += blob(uv, vec2(a * (0.85 + 0.18 * sin(t * 0.29 + 2.0)), 0.80 - 0.28 * sin(t * 0.34)), 0.50, gold, 0.020);
-  col += blob(uv, vec2(a * (0.45 + 0.25 * sin(t * 0.26 + 4.0)), 0.10 + 0.25 * sin(t * 0.31 + 0.5)), 0.45, teal2, 0.016);
-  col += blob(uv, vec2(a * (0.80 + 0.15 * sin(t * 0.37 + 1.0)), 0.15 + 0.25 * sin(t * 0.23 + 3.0)), 0.40, gold, 0.020);
+  col += blob(uv, vec2(a * (0.20 + 0.22 * sin(t * 0.33)), 0.80 - 0.30 * sin(t * 0.27 + 1.0)), 0.55, teal, 0.060);
+  col += blob(uv, vec2(a * (0.85 + 0.18 * sin(t * 0.29 + 2.0)), 0.80 - 0.28 * sin(t * 0.34)), 0.50, gold, 0.060);
+  col += blob(uv, vec2(a * (0.45 + 0.25 * sin(t * 0.26 + 4.0)), 0.10 + 0.25 * sin(t * 0.31 + 0.5)), 0.45, teal2, 0.080);
+  col += blob(uv, vec2(a * (0.80 + 0.15 * sin(t * 0.37 + 1.0)), 0.15 + 0.25 * sin(t * 0.23 + 3.0)), 0.40, gold, 0.080);
 
   float noise = hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 17.0) - 1.0;
   col += noise / 255.0;
