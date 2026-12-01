@@ -5,6 +5,7 @@ import { Route, Routes, Navigate } from "react-router";
 import { useState, useEffect } from "react";
 import Background from "./components/Background";
 import supabase from "./services/supabase";
+import { getTrackedIds, trackFlight, untrackFlight } from "./services/api";
 
 
 function App() {
@@ -29,13 +30,37 @@ function App() {
     restoreSession();
   }, []);
 
-function toggleTracked(id){
-  if(trackedFlights.includes(id)){
-    setTrackedFlight(trackedFlights.filter((flightId)=>{return flightId !== id;}));
-  }else{
-    setTrackedFlight([...trackedFlights,id]);
+  useEffect(() => {
+    async function loadTracked() {
+      if (user === null) {
+        setTrackedFlight([]);
+        return;
+      }
+
+      try {
+        const ids = await getTrackedIds();
+        setTrackedFlight(ids);
+      } catch (error) {
+        setTrackedFlight([]);
+      }
+    }
+
+    loadTracked();
+  }, [user]);
+
+  async function toggleTracked(id) {
+    try {
+      if (trackedFlights.includes(id)) {
+        await untrackFlight(id);
+        setTrackedFlight(trackedFlights.filter((flightId) => { return flightId !== id; }));
+      } else {
+        await trackFlight(id);
+        setTrackedFlight([...trackedFlights, id]);
+      }
+    } catch (error) {
+      console.error(error);
+    }
   }
-}  
 
   if (authLoading) {
     return null;

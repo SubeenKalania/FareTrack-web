@@ -48,3 +48,36 @@ export async function getFlightsByIds(ids) {
 
   return data.map((row) => toFlight(row));
 }
+
+export async function getTrackedIds() {
+  const { data, error } = await supabase
+    .from("tracked_flights")
+    .select("flight_id");
+
+  if (error) {
+    throw new Error("Could not load tracked flights");
+  }
+
+  return data.map((row) => row.flight_id);
+}
+
+export async function trackFlight(flightId) {
+  const { error } = await supabase
+    .from("tracked_flights")
+    .insert({ flight_id: flightId });
+
+  if (error) {
+    throw new Error("Could not track flight");
+  }
+}
+
+export async function untrackFlight(flightId) {
+  const { error } = await supabase
+    .from("tracked_flights")
+    .delete()
+    .eq("flight_id", flightId);
+
+  if (error) {
+    throw new Error("Could not stop tracking flight");
+  }
+}
