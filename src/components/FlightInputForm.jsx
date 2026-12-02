@@ -2,15 +2,27 @@ import Button from "./Button";
 import { useState } from "react";
 import DateField from "./DateField.jsx";
 import AirportField from "./AirportField.jsx";
+import { airports } from "../data/airports";
 
-function FlightInputForm({ onSearch, isLoading }) {
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+function FlightInputForm({ onSearch, isLoading, initialQuery }) {
+  const savedFrom = !initialQuery
+    ? null
+    : airports.find((airport) => airport.code === initialQuery.from);
+  const savedTo = !initialQuery
+    ? null
+    : airports.find((airport) => airport.code === initialQuery.to);
+
+  const [selectedDate, setSelectedDate] = useState(
+    !initialQuery ? new Date() : initialQuery.date
+  );
+  const [from, setFrom] = useState(
+    savedFrom ? savedFrom.code + " " + savedFrom.city : ""
+  );
+  const [to, setTo] = useState(savedTo ? savedTo.code + " " + savedTo.city : "");
   const [fromError, setFromError] = useState("");
   const [toError, setToError] = useState("");
-  const [fromCode, setFromCode] = useState("");
-  const [toCode, setToCode] = useState("");
+  const [fromCode, setFromCode] = useState(savedFrom ? savedFrom.code : "");
+  const [toCode, setToCode] = useState(savedTo ? savedTo.code : "");
 
   function handleSearch() {
     let isValid = true;

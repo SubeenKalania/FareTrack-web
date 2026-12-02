@@ -35,11 +35,8 @@ const wifiOffIcon = (
   </svg>
 );
 
-function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
+function SearchPage({ user, setUser, trackedFlights, onToggleTracked, searchQuery, setSearchQuery, status, setStatus, results, setResults }) {
   const [showAuth, setShowAuth] = useState(false);
-  const [searchQuery, setSearchQuery] = useState(null);
-  const [status, setStatus]=useState("idle");
-  const [results, setResults]=useState([]);
 
   const fromAirport =
     searchQuery === null
@@ -63,7 +60,7 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
     setStatus("done");
   }catch(error){
     console.error(error);
-    setStatus("error");
+    setStatus(error.message === "limit_reached" ? "limit" : "error");
   }
 }
   return (
@@ -83,6 +80,7 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
         </p>
 
         <InputForm
+          initialQuery={searchQuery}
           isLoading={status === "loading"}
           onSearch={(from, to, date) => {
             setSearchQuery({ from, to, date });
@@ -140,6 +138,13 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
               }} />
             }
              />
+            )}
+            {status === "limit" && (
+              <EmptyState
+                icon={planeSlashIcon}
+                title="Daily search limit reached"
+                message="Live searches are limited each day to keep this project running. Routes searched recently still work, and the limit resets tomorrow."
+              />
             )}
 
             {status === "done" && results.length === 0 && (

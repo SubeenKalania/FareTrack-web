@@ -224,6 +224,17 @@ export async function searchLive(from, to, date) {
   });
 
   if (error) {
+    let body = null;
+    try {
+      body = await error.context.json();
+    } catch (readError) {
+      body = null;
+    }
+
+    if (body !== null && body.error === "limit_reached") {
+      throw new Error("limit_reached");
+    }
+
     throw new Error("Could not search live flights");
   }
 
