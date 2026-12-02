@@ -1,5 +1,16 @@
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
+import nodemailer from "npm:nodemailer@6.9.16";
+
+const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
+  auth: {
+    user: Deno.env.get("GMAIL_USER"),
+    pass: Deno.env.get("GMAIL_APP_PASSWORD"),
+  },
+});
 
 async function searchRoute(from: string, to: string, date: string) {
   const url = new URL("https://serpapi.com/search.json");
@@ -44,11 +55,13 @@ export default {
 
     const { data: settingsRows } = await ctx.supabaseAdmin
       .from("user_settings")
-      .select("user_id, alert_threshold");
+      .select("user_id, alert_threshold, email_alerts");
 
     const thresholds: Record<string, number> = {};
+    const emailOn: Record<string, boolean> = {};
     (settingsRows || []).forEach((row) => {
       thresholds[row.user_id] = row.alert_threshold;
+      emailOn[row.user_id] = row.email_alerts;
     });
 
     const groups: Record<string, any[]> = {};
@@ -67,6 +80,7 @@ export default {
 
     let updated = 0;
     let alertsCreated = 0;
+    let emailsSent = 0;
 
     for (const key of toSearch) {
       const rows = groups[key];
@@ -120,11 +134,34 @@ export default {
             } else {
               alertsCreated = alertsCreated + 1;
             }
+
+            if (emailOn[row.user_id]) {
+              try {
+                const { data: userData } = await ctx.supabaseAdmin.auth.admin.getUserById(row.user_id);
+                const email = userData && userData.user ? userData.user.email : null;
+
+                if (email) {
+                  await transporter.sendMail({
+                    from: '"FareTrack" <' + Deno.env.get("GMAIL_USER") + ">",
+                    to: email,
+                    subject: "Price drop: " + row.flight_no + " " + row.from_code + " to " + row.to_code + " is down $" + drop,
+                    text:
+                      row.flight_no + " from " + row.from_code + " to " + row.to_code +
+                      " on " + row.depart_date + " dropped to $" + match.price +
+                      ". You started tracking it at $" + row.tracked_price +
+                      ", so that is $" + drop + " lower.\n\nOpen FareTrack to see the details.",
+                  });
+                  emailsSent = emailsSent + 1;
+                }
+              } catch (mailError) {
+                console.log("email failed:", String(mailError));
+              }
+            }
           }
         }
       }
     }
 
-    return Response.json({ searches: toSearch.length, updated, alertsCreated });
+    return Response.json({ searches: toSearch.length, updated, alertsCreated, emailsSent });
   }),
 };
