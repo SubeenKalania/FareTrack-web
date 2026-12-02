@@ -46,6 +46,7 @@ function toTracked(row) {
     arrivalDayOffset: row.arrival_day_offset,
     duration: row.duration,
     stops: row.stops,
+    legs: row.legs,
     price: row.current_price,
     priceDrop: row.tracked_price - row.current_price,
   };
@@ -77,6 +78,7 @@ export async function trackFlight(flight) {
     arrival_day_offset: flight.arrivalDayOffset,
     duration: flight.duration,
     stops: flight.stops,
+    legs: flight.legs,
     tracked_price: flight.price,
     current_price: flight.price,
   });
@@ -160,6 +162,16 @@ export async function deleteAlert(alertId) {
   }
 }
 
+function parseTime(text) {
+  return new Date(text.replace(" ", "T"));
+}
+
+function formatMinutes(total) {
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  return hours === 0 ? minutes + "m" : hours + "h " + minutes + "m";
+}
+
 function toLiveFlight(option, date) {
   const legs = option.flights;
   const first = legs[0];
@@ -173,7 +185,10 @@ function toLiveFlight(option, date) {
     id: legs.map((leg) => leg.flight_number).join("+") + "|" + date,
     date: date,
     airline: first.airline,
-    flightNo: legs.map((leg) => leg.flight_number).join(" + "),
+    flightNo:
+      legs.length === 1
+        ? first.flight_number
+        : first.flight_number + " +" + (legs.length - 1),
     from: first.departure_airport.id,
     to: last.arrival_airport.id,
     departTime: format(departs, "h:mm a"),
@@ -181,6 +196,23 @@ function toLiveFlight(option, date) {
     arrivalDayOffset: differenceInCalendarDays(arrives, departs),
     duration: hours === 0 ? minutes + "m" : hours + "h " + minutes + "m",
     stops: legs.length - 1,
+    legs: legs.map((leg, index) => {
+      const layover = option.layovers ? option.layovers[index] : null;
+      return {
+        flightNo: leg.flight_number,
+        airline: leg.airline,
+        airplane: leg.airplane,
+        from: leg.departure_airport.id,
+        fromName: leg.departure_airport.name,
+        departTime: format(parseTime(leg.departure_airport.time), "h:mm a"),
+        to: leg.arrival_airport.id,
+        toName: leg.arrival_airport.name,
+        arriveTime: format(parseTime(leg.arrival_airport.time), "h:mm a"),
+        arriveDayOffset: differenceInCalendarDays(parseTime(leg.arrival_airport.time), departs),
+        duration: formatMinutes(leg.duration),
+        layover: layover ? formatMinutes(layover.duration) + " layover in " + layover.name : "",
+      };
+    }),
     price: option.price,
     priceDrop: 0,
   };

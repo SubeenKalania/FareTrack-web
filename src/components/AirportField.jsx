@@ -1,6 +1,6 @@
 import FormField from "./FormField";
 import { useState, useEffect, useRef } from "react";
-import {airports} from "../data/mockData";
+import {airports} from "../data/airports";
 import AirportOption from "./AirportOption";
 
 

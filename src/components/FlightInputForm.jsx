@@ -20,9 +20,6 @@ function FlightInputForm({ onSearch, isLoading }) {
     if (from.trim() === "") {
       setFromError("Enter a departure city or airport");
       isValid = false;
-    } else if (/^[A-Za-z ]+$/.test(from) === false) {
-      setFromError("Use only letters");
-      isValid = false;
     } else if (fromCode === "") {
       setFromError("Pick an airport from the list");
       isValid = false;
@@ -30,9 +27,6 @@ function FlightInputForm({ onSearch, isLoading }) {
 
     if (to.trim() === "") {
       setToError("Enter an arrival city or airport");
-      isValid = false;
-    } else if (/^[A-Za-z ]+$/.test(to) === false) {
-      setToError("Use only letters");
       isValid = false;
     } else if (toCode === "") {
       setToError("Pick an airport from the list");

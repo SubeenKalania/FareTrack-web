@@ -7,13 +7,13 @@ import AlertRow from "../components/AlertRow";
 import EmptyState from "../components/EmptyState";
 import Button from "../components/Button";
 import { useNavigate } from "react-router";
+import { formatDistanceToNow, format, parseISO } from "date-fns";
 import {
   getSettings,
   saveSettings,
   getAlerts,
   deleteAlert,
 } from "../services/api";
-import { formatDistanceToNow } from "date-fns";
 import { useEffect, useState } from "react";
 import supabase from "../services/supabase";
 
@@ -182,35 +182,38 @@ function DashboardPage({ user, setUser, trackedFlights, onToggleTracked }) {
           </div>
 
           {trackedFlights.length > 0 && (
-            <div className="overflow-x-auto pb-5 scroll-bar-x">
-              <div className="min-w-250">
-                <div className="gap-8 py-5 grid grid-cols-[1fr_1.5fr_2fr_1fr_1fr_2fr_160px] items-center font-inter text-gray-600">
-                  <div>Flight</div>
-                  <div>Route</div>
-                  <div>Departs</div>
-                  <div className="text-right">Tracked</div>
-                  <div className="text-right">Now</div>
-                  <div>Change</div>
-                  <div></div>
-                </div>
-                <div className="h-px bg-gray-900"></div>
-
-                {trackedFlights.map((flight) => {
-                  return (
-                    <TrackedFlightRow
-                      key={flight.id}
-                      flightNo={flight.flightNo}
-                      from={flight.from}
-                      to={flight.to}
-                      departs={flight.departTime}
-                      tracked={flight.price + flight.priceDrop}
-                      now={flight.price}
-                      change={flight.priceDrop}
-                      onStop={() => onToggleTracked(flight)}
-                    />
-                  );
-                })}
+            <div className="pb-5">
+              <div className="gap-8 py-5 grid grid-cols-[1fr_1.5fr_2fr_1fr_1fr_2fr_60px] items-center font-inter text-gray-600">
+                <div>Flight</div>
+                <div>Route</div>
+                <div>Departs</div>
+                <div className="text-right">Tracked</div>
+                <div className="text-right">Now</div>
+                <div>Change</div>
+                <div></div>
               </div>
+              <div className="h-px bg-gray-900"></div>
+
+              {trackedFlights.map((flight) => {
+                return (
+                  <TrackedFlightRow
+                    key={flight.id}
+                    flightNo={flight.flightNo}
+                    from={flight.from}
+                    to={flight.to}
+                    departs={
+                      format(parseISO(flight.date), "EEE, MMM d") +
+                      " · " +
+                      flight.departTime
+                    }
+                    tracked={flight.price + flight.priceDrop}
+                    now={flight.price}
+                    change={flight.priceDrop}
+                    legs={flight.legs}
+                    onStop={() => onToggleTracked(flight)}
+                  />
+                );
+              })}
             </div>
           )}
 

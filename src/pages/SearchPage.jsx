@@ -7,7 +7,7 @@ import LoadingResults from "../components/LoadingResults";
 import EmptyState from "../components/EmptyState";
 import AuthModal from "../components/AuthModal";
 import Button from "../components/Button";
-import { airports } from "../data/mockData";
+import { airports } from "../data/airports";
 import { searchLive } from "../services/api";
 
 const planeIcon = (
@@ -178,6 +178,7 @@ function SearchPage({ user, setUser, trackedFlights, onToggleTracked }) {
                     onToggle={()=>{if(user===null){setShowAuth(true)}else{onToggleTracked(flight)}}}
                     priceDrop={flight.priceDrop}
                     arrivalDayOffset={flight.arrivalDayOffset}
+                    legs={flight.legs}
                   />
                 ))}
                 </div>
